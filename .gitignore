@@ -1,0 +1,19 @@
+# Python
+venv/
+__pycache__/
+*.pyc
+
+# Node / React
+node_modules/
+build/
+dist/
+
+# Logs / cache
+*.log
+
+# Windows / Mac OS
+Thumbs.db
+.DS_Store
+
+
+gmail_token.json
