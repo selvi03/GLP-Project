@@ -35,16 +35,32 @@ const handleDelete = async (row) => {
 
   // Columns defined in same file
   const NewColumns = [
-    { name: "Order ID", selector: row => row.order_id || "", sortable: true },
-    { name: "AcknowledgmentDate", selector: row => row.order_ack_date ? row.order_ack_date.slice(0,10) : "",minWidth: "150px", },
-    { name: "PatientName", selector: row => row.patient_id__patient_name || "",minWidth: "150px", },
-    { name: "SalesPersonName", selector: row => row.technician_id__technician_name || "" ,minWidth: "150px",},
-    { name: "ClinicianName", selector: row => row.clinician_id__doctor_name || "" ,minWidth: "150px",},
-    { name: "TestName", selector: row => row.test_name || "" },
-    { name: "BusinessType", selector: row => row.business_type || "" },
-    { name: "PaymentStatus", selector: row => row.payment_status || "" },
-    { name: "PaymentReceived", selector: row => row.payment_received || "" },
-    { name: "SampleDispatchDate", selector: row => row.sample_dispatch_date || "",minWidth: "150px", },
+    { name: "Order ID", selector: row => row.order_id || "", sortable: true , fixed: "left",
+    minWidth: "150px"},
+    { name: "Ack Date",
+    minWidth: "150px", selector: row => row.order_ack_date ? row.order_ack_date.slice(0,10) : ""},
+   { 
+  name: "Patient Name",
+  selector: row => row.patient_id__patient_name || "",
+  minWidth: "180px",
+  wrap: true,
+  style: { whiteSpace: "normal" },
+  resizable: true
+},
+ { name: "Sales Person", selector: row => row.technician_id__technician_name || "" ,minWidth: "150px",},
+    { name: "Clinician", selector: row => row.clinician_id__doctor_name || "" ,minWidth: "150px",},
+  { 
+  name: "Test Name",
+  selector: row => row.test_name || "",
+  minWidth: "220px",
+  wrap: true,
+  style: { whiteSpace: "normal" },
+  resizable: true
+},
+  { name: "Business Type", selector: row => row.business_type || "" },
+    { name: "Payment Status", selector: row => row.payment_status || "" },
+    { name: "Payment Received", selector: row => row.payment_received || "" },
+    { name: "Sample Dispatch ", selector: row => row.sample_dispatch_date || "",minWidth: "150px", },
     { name: "Remarks", selector: row => row.remarks || "" },
     {
     name: "Actions",
@@ -168,6 +184,53 @@ const handleDelete = async (row) => {
       alert("Failed to export Excel.");
     }
   };
+useEffect(() => {
+  const headers = document.querySelectorAll(".rdt_TableCol.resizable");
+
+  headers.forEach((header, index) => {
+    if (!header.querySelector(".resize-handle")) {
+      const handle = document.createElement("div");
+      handle.className = "resize-handle";
+      header.appendChild(handle);
+
+      let startX, startWidth;
+
+      handle.addEventListener("mousedown", (e) => {
+        e.preventDefault();
+        startX = e.clientX;
+        startWidth = header.offsetWidth;
+
+        const onMouseMove = (eMove) => {
+          const newWidth = startWidth + (eMove.clientX - startX);
+          if (newWidth > 80) {
+            header.style.width = newWidth + "px";
+
+            // Resize all cells in this column
+            document.querySelectorAll(
+              `.rdt_TableCell:nth-child(${index + 1})`
+            ).forEach((cell) => {
+              cell.style.width = newWidth + "px";
+            });
+          }
+        };
+
+        const onMouseUp = () => {
+          document.removeEventListener("mousemove", onMouseMove);
+          document.removeEventListener("mouseup", onMouseUp);
+        };
+
+        document.addEventListener("mousemove", onMouseMove);
+        document.addEventListener("mouseup", onMouseUp);
+      });
+    }
+  });
+}, [orderData]);
+
+NewColumns.forEach(col => {
+  if (col.resizable) {
+    col.className = "resizable";
+  }
+});
 
   return (
     <div className="col-md-12">
@@ -200,7 +263,7 @@ const handleDelete = async (row) => {
               <FiPrinter size={20} />
             </div>
           </div>
-
+<div className="table-wrapper">
           <DataTable
   columns={NewColumns}
   data={orderData}
@@ -209,6 +272,10 @@ const handleDelete = async (row) => {
   highlightOnHover
   striped
    noHeader 
+    overflowX="auto"  
+    fixedHeader
+  fixedHeaderScrollHeight="500px"
+  direction="ltr"   
               customStyles={{
       table: {
         style: {
@@ -227,7 +294,7 @@ const handleDelete = async (row) => {
       },
     }}
 />
-
+</div>
         </div>
       </div>
     </div>
